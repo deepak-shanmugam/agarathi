@@ -17,11 +17,9 @@
 #include "agarathi.h"
 
 #define AGARATHI_NAME_LEN 32
-#define MAX_LINKAGE_DEPTH 2
 
 typedef struct word* word_ptr;
 typedef struct linkage* linkage_ptr;
-
 
 struct agarathi {
     int32_t    saved;
