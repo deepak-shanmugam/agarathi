@@ -51,6 +51,10 @@ static int is_valid_agarathi_name(const char *name);
 static void free_linkage_data(void *linkage);
 static void free_word_data(void *word);
 
+/* integerated static functions */
+static int32_t store_unique_id_from_linkage_list(list_ptr linkage_list, linked_id *array, int32_t size, int32_t index, int32_t depth);
+static int is_linked_id_exist(linked_id *array, int32_t count, int32_t id);
+
 
 agarathi_ptr
 create_agarathi(const char *name)
@@ -119,7 +123,7 @@ add_text_into_agarathi(agarathi_ptr agarathi, const char *text)
 }
 
 int
-link_words(agarathi_ptr agarathi, int32_t first_id, int32_t second_id)
+link_words_in_agarathi(agarathi_ptr agarathi, int32_t first_id, int32_t second_id)
 {
     word_ptr f_word, s_word;
     linkage_ptr f_linkage, s_linkage;
@@ -188,15 +192,76 @@ get_text_from_agarathi(agarathi_ptr agarathi, int32_t id)
     return word->text;
 }
 
-void
-get_linked_text_id(agarathi_ptr agarathi, int32_t id)
+/*
+ * future optimization might be needed for this function
+ * or even a new kind of implementation
+ */
+int32_t
+get_array_of_linked_id(
+    agarathi_ptr agarathi,
+    int32_t id,
+    linked_id *array,
+    int32_t size,
+    int32_t index,
+    int32_t depth)
 {
-    if (agarathi == NULL || id < 0) {
-        return;
+    word_ptr word;
+    linkage_ptr linkage;
+    if (agarathi == NULL || id < 0 || array == NULL || size <= 0) {
+        return index;
     }
-    /*
-     * pending implementation
-     */
+    if (index < 0 || index >= size || depth <= 0) {
+        return index;
+    }
+    word = get_data_from_arraylist(agarathi->word_arraylist, id);
+    if (word == NULL) {
+        return index;
+    }
+    index = store_unique_id_from_linkage_list(word->linkage_list, array, size, index, depth);
+    depth--;
+    iterate_list_set_head(word->linkage_list);
+    while ((linkage = iterate_list_next(word->linkage_list)) != NULL) {
+        index = get_array_of_linked_id(agarathi, linkage->id, array, size, index, depth);
+    }
+    return index;
+}
+
+static int32_t
+store_unique_id_from_linkage_list(
+    list_ptr linkage_list,
+    linked_id *array,
+    int32_t size,
+    int32_t index,
+    int32_t depth)
+{
+    linkage_ptr linkage;
+    iterate_list_set_head(linkage_list);
+    while ((linkage = iterate_list_next(linkage_list)) != NULL) {
+        if (index >= size) {
+            return index;
+        }
+        if (is_linked_id_exist(array, index, linkage->id)) {
+            continue;
+        }
+        array[index].id = linkage->id;
+        array[index].depth = depth;
+        index++;
+    }
+    return index;
+}
+
+static int
+is_linked_id_exist(linked_id *array, int32_t count, int32_t id)
+{
+    if (array == NULL || count <= 0 || id < 0) {
+        return 0;
+    }
+    for (int32_t index = 0; index < count; index++) {
+        if (array[index].id == id) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 

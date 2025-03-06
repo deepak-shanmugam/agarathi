@@ -5,13 +5,46 @@
 #include <stdio.h>
 
 #include "agarathi.h"
+#include "agarathi_interface.h"
+
+#define BUFFER_LEN 1024
 
 static int test_agarathi();
+static int test_agarathi_interface();
 
 int
 main(void)
 {
-    test_agarathi();
+    test_agarathi_interface();
+    return 0;
+}
+
+static int
+test_agarathi_interface()
+{
+    char buffer[BUFFER_LEN];
+    content_ptr content;
+    puts("test agarathi interface...");
+    content = create_content();
+    if (content == NULL) {
+        puts("content creation failed!\n");
+        return 1;
+    }
+    if (init_agarathi_interface() != 0) {
+        puts("agarathi interface init failed!\n");
+        free_content(content);
+        return 1;
+    }
+    /* perform command repeatedly */
+    puts("");
+    while (fgets(buffer, BUFFER_LEN, stdin) != NULL) {
+        printf("return: %d\n", perform_agarathi_command(buffer, content, GENERAL));
+        printf("message: %s\n", get_content_text(content));
+        puts("");
+    }
+    destroy_agarathi_interface();
+    free_content(content);
+    puts("successfully tested agarathi_interface!");
     return 0;
 }
 
