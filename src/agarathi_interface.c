@@ -30,16 +30,16 @@ struct message_content {
 /* command string to function mapper */
 typedef struct {
     char *command;
-    int (*cmd_function)(content_ptr content, AgarathiUser user);
+    int (*cmd_function)(content_ptr content, AgarathiUserType user);
 } CommandFunctionMapper;
 
 /* static functions */
-static int create_wrapper(content_ptr content, AgarathiUser user);
-static int open_wrapper(content_ptr content, AgarathiUser user);
-static int add_wrapper(content_ptr content, AgarathiUser user);
-static int search_wrapper(content_ptr content, AgarathiUser user);
-static int save_wrapper(content_ptr content, AgarathiUser user);
-static int close_wrapper(content_ptr content, AgarathiUser user);
+static int create_wrapper(content_ptr content, AgarathiUserType user);
+static int open_wrapper(content_ptr content, AgarathiUserType user);
+static int add_wrapper(content_ptr content, AgarathiUserType user);
+static int search_wrapper(content_ptr content, AgarathiUserType user);
+static int save_wrapper(content_ptr content, AgarathiUserType user);
+static int close_wrapper(content_ptr content, AgarathiUserType user);
 
 static int add_token_words(content_ptr content, int offset);
 static int link_token_words(content_ptr content);
@@ -97,7 +97,7 @@ destroy_agarathi_interface()
 }
 
 int
-perform_agarathi_command(const char *command, content_ptr content, AgarathiUser user)
+perform_agarathi_command(const char *command, content_ptr content, AgarathiUserType user)
 {
     char *cmd_name;
     if (command == NULL || content == NULL) {
@@ -170,9 +170,8 @@ clear_content(content_ptr content)
 }
 
 static int
-create_wrapper(content_ptr content, AgarathiUser user)
+create_wrapper(content_ptr content, AgarathiUserType user)
 {
-    char *agarathi_name;
     if (agarathi != NULL) {
         append_text_into_content(content, "agarathi already opened!\n");
         return 2;
@@ -191,7 +190,7 @@ create_wrapper(content_ptr content, AgarathiUser user)
 }
 
 static int
-open_wrapper(content_ptr content, AgarathiUser user)
+open_wrapper(content_ptr content, AgarathiUserType user)
 {
     if (agarathi != NULL) {
         append_text_into_content(content, "agarathi already opened!\n");
@@ -205,7 +204,7 @@ open_wrapper(content_ptr content, AgarathiUser user)
 }
 
 static int
-add_wrapper(content_ptr content, AgarathiUser user)
+add_wrapper(content_ptr content, AgarathiUserType user)
 {
     int add_error, link_error;
     if (agarathi == NULL) {
@@ -288,7 +287,7 @@ link_token_words(content_ptr content)
 }
 
 static int
-search_wrapper(content_ptr content, AgarathiUser user)
+search_wrapper(content_ptr content, AgarathiUserType user)
 {
     linked_id *linked_id_array;
     int array_size = 256;
@@ -317,6 +316,7 @@ search_wrapper(content_ptr content, AgarathiUser user)
     array_count = get_array_of_linked_id(agarathi, word_id, linked_id_array, array_size, 0, 2);
     if (array_count < 0) {
         append_text_into_content(content, "error occurred while getting linked words!\n");
+        free(linked_id_array);
         return 5;
     }
     /* append all the linked word text into content */
@@ -342,21 +342,22 @@ search_wrapper(content_ptr content, AgarathiUser user)
 }
 
 static int
-save_wrapper(content_ptr content, AgarathiUser user)
+save_wrapper(content_ptr content, AgarathiUserType user)
 {
     if (agarathi == NULL) {
         append_text_into_content(content, "agarathi is not opened!\n");
+        return 2;
+    }
+    if (save_agarathi(agarathi) != 0) {
+        append_text_into_content(content, "failed to save agarathi!\n");
         return 1;
     }
-    append_text_into_content(content, "save: under development!\n");
-    /*
-     * pending implementation
-     */
+    append_text_into_content(content, "successfully saved agarathi!\n");
     return 0;
 }
 
 static int
-close_wrapper(content_ptr content, AgarathiUser user)
+close_wrapper(content_ptr content, AgarathiUserType user)
 {
     if (agarathi == NULL) {
         append_text_into_content(content, "agarathi is not opened!\n");

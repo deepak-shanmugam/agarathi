@@ -30,6 +30,9 @@ int link_words_in_agarathi(agarathi_ptr agarathi, int32_t first_id, int32_t seco
 int32_t search_text_in_agarathi(agarathi_ptr agarathi, const char *text);
 char* get_text_from_agarathi(agarathi_ptr agarathi, int32_t id);
 
+agarathi_ptr open_agarathi(const char *name);
+int save_agarathi(agarathi_ptr agarathi);
+
 /* pending implementation */
 int32_t get_array_of_linked_id(
     agarathi_ptr agarathi,

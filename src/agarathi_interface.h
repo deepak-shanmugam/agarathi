@@ -17,13 +17,13 @@ typedef enum {
     AUTHORIZED,
     GENERAL,
     UNKNOWN
-} AgarathiUser;
+} AgarathiUserType;
 
 
 int init_agarathi_interface();
 void destroy_agarathi_interface();
 
-int perform_agarathi_command(const char *command, content_ptr content, AgarathiUser user);
+int perform_agarathi_command(const char *command, content_ptr content, AgarathiUserType user);
 
 content_ptr create_content();
 void free_content(content_ptr content);

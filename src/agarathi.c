@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <inttypes.h>
 
 #include <c_data_structure/list.h>
 #include <c_data_structure/arraylist.h>
@@ -17,6 +18,7 @@
 #include "agarathi.h"
 
 #define AGARATHI_NAME_LEN 32
+#define FILE_NAME_LEN 64
 
 typedef struct word* word_ptr;
 typedef struct linkage* linkage_ptr;
@@ -44,6 +46,10 @@ static void free_word(word_ptr word);
 static linkage_ptr create_linkage(int32_t id);
 static void free_linkage(linkage_ptr linkage);
 
+static agarathi_ptr allocate_agarathi(const char *name);
+static int write_word_into_file(word_ptr word, FILE *file);
+static int write_linkage_list_into_file(list_ptr linkage_list, FILE *file);
+
 /* other static functions */
 static int compare_word_with_text(const void *word, const void *text);
 static int compare_linkage_with_id(const void *linkage, const void *id);
@@ -58,6 +64,20 @@ static int is_linked_id_exist(linked_id *array, int32_t count, int32_t id);
 
 agarathi_ptr
 create_agarathi(const char *name)
+{
+    agarathi_ptr agarathi = allocate_agarathi(name);
+    if (agarathi == NULL) {
+        return NULL;
+    }
+    if (add_text_into_agarathi(agarathi, "") < 0) {
+        free_agarathi(agarathi);
+        return NULL;
+    }
+    return agarathi;
+}
+
+static agarathi_ptr
+allocate_agarathi(const char *name)
 {
     agarathi_ptr agarathi;
     if (is_valid_agarathi_name(name) == 0) {
@@ -76,10 +96,6 @@ create_agarathi(const char *name)
     agarathi->name[AGARATHI_NAME_LEN - 1] = '\0';
     agarathi->counter = 0;
     agarathi->saved = 0;
-    if (add_text_into_agarathi(agarathi, "") < 0) {
-        free_agarathi(agarathi);
-        return NULL;
-    }
     return agarathi;
 }
 
@@ -92,6 +108,92 @@ free_agarathi(agarathi_ptr agarathi)
     free_arraylist(agarathi->word_arraylist, free_word_data);
     agarathi->word_arraylist = NULL;
     free(agarathi);
+}
+
+agarathi_ptr
+open_agarathi(const char *name)
+{
+    char file_name[FILE_NAME_LEN] = "folder/";
+    if (is_valid_agarathi_name(name) == 0) {
+        return NULL;
+    }
+    strcat(file_name, name);
+    strcat(file_name, ".txt");
+    puts(file_name);
+    /*
+     * pending implementation
+     */
+    return NULL;
+}
+
+int
+save_agarathi(agarathi_ptr agarathi)
+{
+    char file_name[FILE_NAME_LEN] = "test/";
+    FILE *file;
+    word_ptr word;
+    int32_t name_length;
+    if (agarathi == NULL) {
+        return -2;
+    }
+    strcat(file_name, agarathi->name);
+    strcat(file_name, ".txt");
+    file = fopen(file_name, "w");
+    if (file == NULL) {
+        fprintf(stderr,"save: failed to open file!\n");
+        return -1;
+    }
+    name_length = strlen(agarathi->name) + 1;
+    fprintf(file, "%" PRId32 " %" PRId32 " ", agarathi->counter, name_length);
+    fprintf(file, "%s\n", agarathi->name);
+    for (int32_t index = 0; index < agarathi->counter; index++) {
+        word = get_data_from_arraylist(agarathi->word_arraylist, index);
+        if (write_word_into_file(word, file) != 0) {
+            fprintf(stderr, "save: error has occurred!\n");
+            fclose(file);
+            return -3;
+        }
+    }
+    fclose(file);
+    return 0;
+}
+
+static int
+write_word_into_file(word_ptr word, FILE *file)
+{
+    int32_t text_length;
+    int32_t linked_count;
+    linkage_ptr linkage;
+    if (word == NULL || file == NULL) {
+        fprintf(stderr,"write: argument error!\n");
+        return -2;
+    }
+    text_length = strlen(word->text) + 1;
+    fprintf(file, "%" PRId32 " %" PRId32" ", word->id, text_length);
+    fprintf(file, "%s\n", word->text);
+    if (write_linkage_list_into_file(word->linkage_list, file) != 0) {
+        fprintf(stderr,"write: error has occurred!\n");
+        return -1;
+    }
+    return 0;
+}
+
+static int
+write_linkage_list_into_file(list_ptr linkage_list, FILE *file)
+{
+    linkage_ptr linkage;
+    int32_t linkage_list_count;
+    if (linkage_list == NULL || file == NULL) {
+        return -1;
+    }
+    linkage_list_count = count_list(linkage_list);
+    fprintf(file, "%" PRId32 " ", linkage_list_count);
+    iterate_list_set_head(linkage_list);
+    while ((linkage = iterate_list_next(linkage_list)) != NULL) {
+        fprintf(file, "%" PRId32 " ", linkage->id);
+    }
+    fprintf(file, "\n");
+    return 0;
 }
 
 int32_t
