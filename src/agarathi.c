@@ -24,7 +24,7 @@ typedef struct word* word_ptr;
 typedef struct linkage* linkage_ptr;
 
 struct agarathi {
-    int32_t    saved;
+    int32_t    modified;
     int32_t    counter;
     a_list_ptr word_arraylist;
     char       name[AGARATHI_NAME_LEN];
@@ -41,12 +41,17 @@ struct linkage {
 };
 
 /* core static functions */
-static word_ptr create_word(int32_t id, const char *text);
+static word_ptr create_word(int32_t id, char *text);
 static void free_word(word_ptr word);
 static linkage_ptr create_linkage(int32_t id);
 static void free_linkage(linkage_ptr linkage);
 
 static agarathi_ptr allocate_agarathi(const char *name);
+
+static int read_word_list_from_file(a_list_ptr word_arraylist, FILE *file);
+static word_ptr read_word_from_file(int32_t id, int32_t text_size, FILE *file);
+static int read_linkage_list_from_file(list_ptr linkage_list, int32_t list_count, FILE *file);
+
 static int write_word_into_file(word_ptr word, FILE *file);
 static int write_linkage_list_into_file(list_ptr linkage_list, FILE *file);
 
@@ -95,7 +100,7 @@ allocate_agarathi(const char *name)
     strncpy(agarathi->name, name, AGARATHI_NAME_LEN);
     agarathi->name[AGARATHI_NAME_LEN - 1] = '\0';
     agarathi->counter = 0;
-    agarathi->saved = 0;
+    agarathi->modified = 1;
     return agarathi;
 }
 
@@ -113,29 +118,137 @@ free_agarathi(agarathi_ptr agarathi)
 agarathi_ptr
 open_agarathi(const char *name)
 {
-    char file_name[FILE_NAME_LEN] = "folder/";
-    if (is_valid_agarathi_name(name) == 0) {
+    agarathi_ptr agarathi;
+    char file_name[FILE_NAME_LEN];
+    FILE *file;
+    int32_t name_length;
+    if (name == NULL) {
         return NULL;
     }
+    strcpy(file_name, "test/");
     strcat(file_name, name);
     strcat(file_name, ".txt");
-    puts(file_name);
-    /*
-     * pending implementation
-     */
-    return NULL;
+    file = fopen(file_name, "r");
+    if (file == NULL) {
+        return NULL;
+    }
+    agarathi = allocate_agarathi(name);
+    if (agarathi == NULL) {
+        fclose(file);
+        return NULL;
+    }
+    if (fscanf(file, "%" PRId32 " %" PRId32 " ", &agarathi->counter, &name_length) <= 0) {
+        free_agarathi(agarathi);
+        fclose(file);
+        return NULL;
+    }
+    if (fgets(agarathi->name, name_length, file) == NULL) {
+        free_agarathi(agarathi);
+        fclose(file);
+        return NULL;
+    }
+    if (read_word_list_from_file(agarathi->word_arraylist, file) != 0) {
+        free_agarathi(agarathi);
+        fclose(file);
+        return NULL;
+    }
+    agarathi->modified = 0;
+    fclose(file);
+    return agarathi;
+}
+
+static int
+read_word_list_from_file(a_list_ptr word_arraylist, FILE *file)
+{
+    word_ptr word;
+    int32_t word_id, word_length;
+    if (word_arraylist == NULL || file == NULL) {
+        return -2;
+    }
+    while (fscanf(file, "%" PRId32 " %" PRId32 " ", &word_id, &word_length) > 0) {
+        word = read_word_from_file(word_id, word_length, file);
+        if (word == NULL) {
+            return -1;
+        }
+        if (add_into_arraylist(word_arraylist, word) == NULL) {
+            free_word(word);
+            return -1;
+        }
+    }
+    return 0;
+}
+
+static word_ptr
+read_word_from_file(int32_t id, int32_t text_size, FILE *file)
+{
+    char *text;
+    word_ptr word;
+    int32_t linkage_list_count;
+    if (text_size <= 0 || file == NULL) {
+        return NULL;
+    }
+    text = calloc(text_size, sizeof(*text));
+    if (text == NULL) {
+        return NULL;
+    }
+    if (fgets(text, text_size, file) == NULL) {
+        free(text);
+        return NULL;
+    }
+    word = create_word(id, text);
+    if (word == NULL) {
+        free(text);
+        return NULL;
+    }
+    if (fscanf(file, "%" PRId32 " ", &linkage_list_count) <= 0) {
+        free_word(word);
+        return NULL;
+    }
+    if (read_linkage_list_from_file(word->linkage_list, linkage_list_count, file) != 0) {
+        free_word(word);
+        return NULL;
+    }
+    return word;
+}
+
+static int
+read_linkage_list_from_file(list_ptr linkage_list, int32_t list_count, FILE *file)
+{
+    linkage_ptr linkage;
+    int32_t linkage_id;
+    if (list_count < 0 || file == NULL) {
+        return -2;
+    }
+    for ( ; list_count > 0; list_count--) {
+        if (fscanf(file, "%" PRId32 " ", &linkage_id) <= 0) {
+            return -1;
+        }
+        linkage = create_linkage(linkage_id);
+        if (linkage == NULL) {
+            return -1;
+        }
+        if (add_into_list(linkage_list, linkage) == NULL) {
+            free_linkage(linkage);
+            return -1;
+        }
+    }
+    return 0;
 }
 
 int
 save_agarathi(agarathi_ptr agarathi)
 {
-    char file_name[FILE_NAME_LEN] = "test/";
+    char file_name[FILE_NAME_LEN];
     FILE *file;
     word_ptr word;
     int32_t name_length;
     if (agarathi == NULL) {
         return -2;
     }
+    if (agarathi->modified == 0) {
+        return 0;
+    }
+    strcpy(file_name, "test/");
     strcat(file_name, agarathi->name);
     strcat(file_name, ".txt");
     file = fopen(file_name, "w");
@@ -154,6 +267,7 @@ save_agarathi(agarathi_ptr agarathi)
             return -3;
         }
     }
+    agarathi->modified = 0;
     fclose(file);
     return 0;
 }
@@ -162,8 +276,6 @@ static int
 write_word_into_file(word_ptr word, FILE *file)
 {
     int32_t text_length;
-    int32_t linked_count;
-    linkage_ptr linkage;
     if (word == NULL || file == NULL) {
         fprintf(stderr,"write: argument error!\n");
         return -2;
@@ -199,8 +311,9 @@ write_linkage_list_into_file(list_ptr linkage_list, FILE *file)
 int32_t
 add_text_into_agarathi(agarathi_ptr agarathi, const char *text)
 {
-    int32_t search_id;
     word_ptr word;
+    int32_t search_id, text_size;
+    char *word_text;
     if (agarathi == NULL || text == NULL) {
         return -2;
     }
@@ -211,16 +324,23 @@ add_text_into_agarathi(agarathi_ptr agarathi, const char *text)
     if (search_id >= 0) {
         return search_id;
     }
-    word = create_word(agarathi->counter, text);
+    text_size = strlen(text) + 1;
+    word_text = calloc(text_size, sizeof(*word_text));
+    if (word_text == NULL) {
+        return -3;
+    }
+    strncpy(word_text, text, text_size);
+    word = create_word(agarathi->counter, word_text);
     if (word == NULL) {
+        free(word_text);
         return -1;
     }
     if (add_into_arraylist(agarathi->word_arraylist, (void *)word) == NULL) {
         free_word(word);
-        return -3;
+        return -4;
     }
     agarathi->counter++;
-    agarathi->saved = 0;
+    agarathi->modified = 1;
     return word->id;
 }
 
@@ -231,6 +351,9 @@ link_words_in_agarathi(agarathi_ptr agarathi, int32_t first_id, int32_t second_i
     linkage_ptr f_linkage, s_linkage;
     if (agarathi == NULL || first_id < 0 || second_id < 0) {
         return -2;
+    }
+    if (first_id == second_id) {
+        return 0;
     }
     f_word = get_data_from_arraylist(agarathi->word_arraylist, first_id);
     s_word = get_data_from_arraylist(agarathi->word_arraylist, second_id);
@@ -247,18 +370,13 @@ link_words_in_agarathi(agarathi_ptr agarathi, int32_t first_id, int32_t second_i
             return -3;
         }
     }
+    agarathi->modified = 1;
     if (search_list(s_word->linkage_list, &f_word->id, compare_linkage_with_id) == NULL) {
         s_linkage = create_linkage(f_word->id);
         if (s_linkage == NULL) {
-            /*
-             * decide later: remove the first_word linkage
-             */
             return -4;
         }
         if (add_into_list(s_word->linkage_list, s_linkage) == NULL) {
-            /*
-             * decide later: remove the first_word linkage
-             */
             free_linkage(s_linkage);
             return -4;
         }
@@ -369,9 +487,8 @@ is_linked_id_exist(linked_id *array, int32_t count, int32_t id)
 
 /* core static functions */
 static word_ptr
-create_word(int32_t id, const char *text)
+create_word(int32_t id, char *text)
 {
-    int32_t length;
     word_ptr word;
     if (id < 0 || text == NULL) {
         return NULL;
@@ -380,15 +497,13 @@ create_word(int32_t id, const char *text)
     if (word == NULL) {
         return NULL;
     }
-    length = strlen(text);
-    word->text = calloc(length + 1, sizeof(*word->text));
+    word->text = NULL;
     word->linkage_list = create_list();
-    if (word->text == NULL || word->linkage_list == NULL) {
+    if (word->linkage_list == NULL) {
         free_word(word);
         return NULL;
     }
-    strncpy(word->text, text, length);
-    word->text[length] = '\0';
+    word->text = text;
     word->id = id;
     return word;
 }

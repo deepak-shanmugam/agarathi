@@ -33,7 +33,6 @@ char* get_text_from_agarathi(agarathi_ptr agarathi, int32_t id);
 agarathi_ptr open_agarathi(const char *name);
 int save_agarathi(agarathi_ptr agarathi);
 
-/* pending implementation */
 int32_t get_array_of_linked_id(
     agarathi_ptr agarathi,
     int32_t id,
@@ -41,11 +40,5 @@ int32_t get_array_of_linked_id(
     int32_t size,
     int32_t index,
     int32_t depth);
-
-/*
- * pending items:
- * 1. open_agarathi
- * 2. save_agarathi
- */
 
 #endif

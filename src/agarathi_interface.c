@@ -44,6 +44,9 @@ static int close_wrapper(content_ptr content, AgarathiUserType user);
 static int add_token_words(content_ptr content, int offset);
 static int link_token_words(content_ptr content);
 
+static int get_search_result(content_ptr content, int offset);
+static int add_search_result_into_content(linked_id *array, int32_t count, int32_t source_id, content_ptr content);
+
 static int append_text_into_content(content_ptr content, const char *text);
 static void clear_token_id_array();
 
@@ -194,12 +197,14 @@ open_wrapper(content_ptr content, AgarathiUserType user)
 {
     if (agarathi != NULL) {
         append_text_into_content(content, "agarathi already opened!\n");
+        return 2;
+    }
+    agarathi = open_agarathi(get_token_from_handler(tok_handler, 1));
+    if (agarathi == NULL) {
+        append_text_into_content(content, "failed to open agarathi!\n");
         return 1;
     }
-    append_text_into_content(content, "open: under development!\n");
-    /*
-     * pending implementation
-     */
+    append_text_into_content(content, "agarathi opened successfully!\n");
     return 0;
 }
 
@@ -289,16 +294,29 @@ link_token_words(content_ptr content)
 static int
 search_wrapper(content_ptr content, AgarathiUserType user)
 {
-    linked_id *linked_id_array;
-    int array_size = 256;
-    int array_count = 0;
-    char *word_text;
-    int32_t word_id;
     if (agarathi == NULL) {
         append_text_into_content(content, "agarathi is not opened!\n");
         return 2;
     }
-    word_text = get_token_from_handler(tok_handler, 1);
+    if (get_search_result(content, 1) != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+static int
+get_search_result(content_ptr content, int offset)
+{
+    linked_id *linked_id_array;
+    int32_t array_count = 0;
+    int32_t array_size = 256; /* currently setting max to 256 */
+    int32_t word_id;
+    char *word_text;
+    word_text = get_token_from_handler(tok_handler, 0 + offset);
+    if (agarathi == NULL) {
+        append_text_into_content(content, "agarathi is not opened!\n");
+        return 2;
+    }
     if (word_text == NULL) {
         append_text_into_content(content, "missing arguments!\n");
         return 3;
@@ -319,14 +337,25 @@ search_wrapper(content_ptr content, AgarathiUserType user)
         free(linked_id_array);
         return 5;
     }
-    /* append all the linked word text into content */
-    for (int index = 0; index < array_count; index++) {
+    add_search_result_into_content(linked_id_array, array_count, word_id, content);
+    free(linked_id_array);
+    return 0;
+}
+
+static int
+add_search_result_into_content(linked_id *array, int32_t count, int32_t source_id, content_ptr content)
+{
+    char *word_text;
+    for (int index = 0; index < count; index++) {
+        if (array[index].id == source_id) {
+            continue;
+        }
         if (index != 0) {
             if (append_text_into_content(content, ", ") != 0) {
                 break;
             }
         }
-        word_text = get_text_from_agarathi(agarathi, linked_id_array[index].id);
+        word_text = get_text_from_agarathi(agarathi, array[index].id);
         if (word_text == NULL) {
             continue;
         }
@@ -337,7 +366,6 @@ search_wrapper(content_ptr content, AgarathiUserType user)
     if (strcmp(content->text, "") == 0) {
         append_text_into_content(content, ".");
     }
-    free(linked_id_array);
     return 0;
 }
 
