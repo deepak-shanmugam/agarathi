@@ -3,6 +3,8 @@
  *
  * created on: 2025-09-13
  *     author: deepaks
+ *
+ * copyright (C) 2025 Deepak Shanmugam
  */
 
 #ifndef TEXTSET_H

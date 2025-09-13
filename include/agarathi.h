@@ -3,6 +3,8 @@
  *
  * created on: 2025-09-10
  *     author: deepaks
+ *
+ * copyright (C) 2025 Deepak Shanmugam
  */
 
 #ifndef AGARATHI_H
