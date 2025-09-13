@@ -14,8 +14,8 @@
 #include "agarathi.h"
 #include "word.h"
 #include "textset.h"
-#include "arraylist.h"
-#include "list.h"
+#include "c_data_structure/list.h"
+#include "c_data_structure/arraylist.h"
 
 // type definition
 typedef struct agarathi* Agarathi_ptr;

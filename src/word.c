@@ -12,7 +12,7 @@
 #include <inttypes.h>
 
 #include "word.h"
-#include "list.h"
+#include "c_data_structure/list.h"
 
 // type definitions
 typedef struct linkage* Linkage_ptr;

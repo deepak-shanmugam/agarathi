@@ -9,7 +9,7 @@
 #define AGARATHI_H
 
 #include <stdint.h>
-#include "list.h"
+#include "c_data_structure/list.h"
 
 #define MAX_FILE_NAME_SIZE 32
 

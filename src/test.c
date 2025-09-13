@@ -8,10 +8,9 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "word.h"
 #include "agarathi.h"
 #include "textset.h"
-#include "list.h"
+#include "word.h"
 
 int test_word();
 int test_agarathi_write();

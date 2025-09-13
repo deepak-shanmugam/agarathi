@@ -8,6 +8,8 @@
 #ifndef TEXTSET_H
 #define TEXTSET_H
 
+#include <stdint.h>
+
 // type definitions
 typedef struct text_set* TextSet_ptr;
 
