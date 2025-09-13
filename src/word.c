@@ -15,6 +15,7 @@
 
 #include "word.h"
 #include "c_data_structure/list.h"
+#include "utf8_tamil/utf8_tamil.h"
 
 // type definitions
 typedef struct linkage* Linkage_ptr;
@@ -110,11 +111,7 @@ compare_word_with_text(Word_ptr word, char *text)
     if (word == NULL) {
         return -1;
     }
-    /*
-     * future implementation:
-     * 1. use the UTF-8 string comparison function
-     */
-    return strncmp(word->text, text, MAX_WORD_TEXT_SIZE);
+    return utf8_compare_tamil(word->text, text);
 }
 
 int 

@@ -111,7 +111,8 @@ test_agarathi_read()
         return 1;
     }
     return_value = open_agarathi("test.txt");
-    printf("open->return_value: %d\n", return_value);
+    // printf("open->return_value: %d\n", return_value);
+    // printf("\n");
     // core search
     reset_textset_list(set_list);
     if (search_text_in_agarathi("one", set_list) == 0) {
