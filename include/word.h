@@ -14,8 +14,9 @@
 
 #define MAX_WORD_TEXT_SIZE 64
 
-
+// type definitions
 typedef struct word* Word_ptr;
+
 
 Word_ptr create_word(int32_t id, const char *text);
 void free_word(Word_ptr word);
