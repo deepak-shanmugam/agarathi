@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "agarathi_interface.h"
 #include "agarathi.h"
 #include "textset.h"
 #include "word.h"
@@ -18,6 +19,7 @@ int test_word();
 int test_agarathi_write();
 int test_agarathi_read();
 int test_textset();
+int test_agarathi_interface();
 
 static void free_textset_data(void *data);
 static void reset_textset_list(list_ptr set_list);
@@ -29,8 +31,9 @@ main()
 {
     //return test_word();
     //return test_agarathi_write();
-    return test_agarathi_read();
+    //return test_agarathi_read();
     //return test_textset();
+    return test_agarathi_interface();
 }
 
 int 
@@ -111,8 +114,8 @@ test_agarathi_read()
         return 1;
     }
     return_value = open_agarathi("test.txt");
-    // printf("open->return_value: %d\n", return_value);
-    // printf("\n");
+    printf("open->return_value: %d\n", return_value);
+    printf("\n");
     // core search
     reset_textset_list(set_list);
     if (search_text_in_agarathi("one", set_list) == 0) {
@@ -216,4 +219,27 @@ show_textset_list(list_ptr set_list)
         }
         print_textset(set);
     }
+}
+
+int 
+test_agarathi_interface()
+{
+    int return_value;
+    init_agarathi_interface();
+    while (1) {
+        printf(">> ");
+        if (get_command_string(stdin) != 0) {
+            break;
+        }
+        return_value = perform_command();
+        if (return_value < 0) {
+            printf("error in perform command!\n");
+            continue;
+        }
+        if (return_value > 0) {
+            printf("command failed!\n");
+        }
+    }
+    destroy_agarathi_interface();
+    return 0;
 }
