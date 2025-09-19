@@ -173,23 +173,22 @@ save_wrapper()
 static int 
 add_wrapper()
 {
-    char **arg_array;
-    int arg_count, index;
-    if (token_size < 2) {
+    int index, token_count, c_count;
+    char *c_text_array;
+    token_count = 0;
+    for (index = 0; index < token_size && token[index] != NULL; index++) {
+        token_count++;
+    }
+    if (token_count < 2) {
         return 1;
     }
-    arg_count = 0;
-    for (index = 1; index < token_size; index++) {
-        if (token[index] == NULL) {
-            break;
-        }
-        arg_count++;
+    c_text_array = NULL;
+    c_count = 0;
+    if (token_count > 2) {
+        c_text_array = &token[2];
+        c_count = token_count - 2;
     }
-    arg_array = NULL;
-    if (arg_count > 1) {
-        arg_array = &token[2];
-    }
-    if (add_related_texts_into_agarathi(token[1], arg_array, arg_count - 1) != 0) {
+    if (add_related_texts_into_agarathi(token[1], c_text_array, c_count) != 0) {
         return 2;
     }
     return 0;
