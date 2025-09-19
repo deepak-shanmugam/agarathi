@@ -174,7 +174,7 @@ static int
 add_wrapper()
 {
     int index, token_count, c_count;
-    char *c_text_array;
+    char **c_text_array;
     token_count = 0;
     for (index = 0; index < token_size && token[index] != NULL; index++) {
         token_count++;
@@ -346,11 +346,3 @@ show_textset_list(list_ptr set_list)
         print_textset(set);
     }
 }
-
-/*
-int
-main(int argc, char *argv[])
-{
-    return 0;
-}
-*/
