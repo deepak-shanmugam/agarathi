@@ -30,4 +30,8 @@ void print_agarathi_info();
 
 int search_text_in_agarathi(char *text, list_ptr set_list);
 
+int get_agarathi_file_name(char *name, int size);
+
+int is_agarathi_modified();
+
 #endif

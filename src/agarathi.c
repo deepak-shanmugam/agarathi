@@ -253,29 +253,29 @@ search_text_in_agarathi(char *text, list_ptr set_list)
     return 0;
 }
 
-static int
-fill_textset_using_word(Word_ptr word, TextSet_ptr set)
+int 
+get_agarathi_file_name(char *name, int size)
 {
-    int32_t id;
-    Word_ptr c_word;
-    if (word == NULL || set == NULL || agarathi == NULL) {
+    if (agarathi == NULL) {
         return -1;
     }
-    if (set_p_text_in_textset(set, get_word_text(word)) != 0) {
+    if (name == NULL || size < MAX_FILE_NAME_SIZE) {
         return -2;
     }
-    iterate_set_child_head_in_word(word);
-    while ((id = iterate_next_child_in_word(word)) > 0) {
-        c_word = get_data_from_arraylist(agarathi->word_list, id);
-        if (add_c_text_in_textset(set, get_word_text(c_word)) != 0) {
-            return -3;
-        }
-    }
+    strncpy(name, agarathi->file_name, MAX_FILE_NAME_SIZE);
     return 0;
 }
 
+int 
+is_agarathi_modified()
+{
+    if (agarathi == NULL) {
+        return 0;
+    }
+    return agarathi->modified;
+}
 
-// static functions
+
 static Agarathi_ptr create_agarathi(char *file_name)
 {
     Agarathi_ptr agarathi;
@@ -429,4 +429,25 @@ is_valid_file_name(const char *file_name)
         return 0;
     }
     return (dot_reached == 0) ? 0 : 1;
+}
+
+static int
+fill_textset_using_word(Word_ptr word, TextSet_ptr set)
+{
+    int32_t id;
+    Word_ptr c_word;
+    if (word == NULL || set == NULL || agarathi == NULL) {
+        return -1;
+    }
+    if (set_p_text_in_textset(set, get_word_text(word)) != 0) {
+        return -2;
+    }
+    iterate_set_child_head_in_word(word);
+    while ((id = iterate_next_child_in_word(word)) > 0) {
+        c_word = get_data_from_arraylist(agarathi->word_list, id);
+        if (add_c_text_in_textset(set, get_word_text(c_word)) != 0) {
+            return -3;
+        }
+    }
+    return 0;
 }
