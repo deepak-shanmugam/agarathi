@@ -170,7 +170,7 @@ add_related_texts_into_agarathi(char *p_text, char **c_text_array, int c_count)
             }
             c_word = get_data_from_arraylist(agarathi->word_list, c_id);
         }
-        if (link_words(p_word, c_word) == 0) {
+        if ((p_word != c_word) && link_words(p_word, c_word) == 0) {
             agarathi->modified = 1;
         }
     }
