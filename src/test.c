@@ -224,9 +224,16 @@ show_textset_list(list_ptr set_list)
 int 
 test_agarathi_interface()
 {
+    char file_name[MAX_FILE_NAME_SIZE];
     int return_value;
     init_agarathi_interface();
     while (1) {
+        if (get_agarathi_file_name(file_name, MAX_FILE_NAME_SIZE) == 0) {
+            if (is_agarathi_modified()) {
+                printf("*");
+            }
+            printf("%s ", file_name);
+        }
         printf(">> ");
         if (get_command_string(stdin) != 0) {
             break;
@@ -240,6 +247,7 @@ test_agarathi_interface()
             printf("command failed!\n");
         }
     }
+    printf("\n");
     destroy_agarathi_interface();
     return 0;
 }
