@@ -201,7 +201,7 @@ search_wrapper()
         return 1;
     }
     reset_textset_list(result_list);
-    if (search_text_in_agarathi(token[1], result_list) != 0) {
+    if (search_text_in_agarathi(token[1], result_list) < 0) {
         return 2;
     }
     show_textset_list(result_list);
