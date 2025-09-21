@@ -30,8 +30,14 @@ void print_agarathi_info();
 
 int search_text_in_agarathi(char *text, list_ptr set_list);
 
+int is_agarathi_created();
+
 int get_agarathi_file_name(char *name, int size);
 
 int is_agarathi_modified();
+
+int get_wordcount_from_agarathi();
+
+int is_valid_agarathi_filename(const char *file_name);
 
 #endif

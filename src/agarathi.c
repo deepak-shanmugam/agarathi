@@ -41,7 +41,6 @@ static int write_agarathi_into_file(Agarathi_ptr agarathi, FILE *fp);
 
 static void free_word_data(void *data);
 static int compare_word_data_with_text(const void *data, const void *text);
-static int is_valid_file_name(const char *file_name);
 
 static int fill_textset_using_word(Word_ptr word, TextSet_ptr set);
 
@@ -56,7 +55,7 @@ new_agarathi(char *file_name)
     if (agarathi != NULL) {
         return -1;
     }
-    if (is_valid_file_name(file_name) == 0) {
+    if (is_valid_agarathi_filename(file_name) == 0) {
         return -2;
     }
     fp = fopen(file_name, "r");
@@ -82,7 +81,7 @@ open_agarathi(char *file_name)
     if (agarathi != NULL) {
         return -1;
     }
-    if (is_valid_file_name(file_name) == 0) {
+    if (is_valid_agarathi_filename(file_name) == 0) {
         return -2;
     }
     agarathi = create_agarathi(file_name);
@@ -254,6 +253,15 @@ search_text_in_agarathi(char *text, list_ptr set_list)
 }
 
 int 
+is_agarathi_created()
+{
+    if (agarathi == NULL) {
+        return 0;
+    }
+    return 1;
+}
+
+int 
 get_agarathi_file_name(char *name, int size)
 {
     if (agarathi == NULL) {
@@ -275,11 +283,46 @@ is_agarathi_modified()
     return agarathi->modified;
 }
 
+int32_t
+get_wordcount_from_agarathi()
+{
+    if (agarathi == NULL) {
+        return 0;
+    }
+    return count_arraylist(agarathi->word_list);
+}
+
+int 
+is_valid_agarathi_filename(const char *file_name)
+{
+    int dot_reached;
+    if (file_name == NULL) {
+        return 0;
+    }
+    dot_reached = 0;
+    for (int index = 0; index < MAX_FILE_NAME_SIZE && file_name[index] != '\0'; index++) {
+        if (index == (MAX_FILE_NAME_SIZE - 1)) {
+            return 0;
+        }
+        if (file_name[index] >= 'a' && file_name[index] <= 'z') {
+            continue;
+        }
+        if (file_name[index] == '.') {
+            dot_reached = 1;
+            if (strcmp(&file_name[index], ".txt") == 0) {
+                break;
+            }
+        }
+        return 0;
+    }
+    return (dot_reached == 0) ? 0 : 1;
+}
+
 
 static Agarathi_ptr create_agarathi(char *file_name)
 {
     Agarathi_ptr agarathi;
-    if (is_valid_file_name(file_name) == 0) {
+    if (is_valid_agarathi_filename(file_name) == 0) {
         return NULL;
     }
     agarathi = calloc(1, sizeof(*agarathi));
@@ -403,32 +446,6 @@ static int
 compare_word_data_with_text(const void *data, const void *text)
 {
     return compare_word_with_text((Word_ptr)data, (char *)text);
-}
-
-static int 
-is_valid_file_name(const char *file_name)
-{
-    int dot_reached;
-    if (file_name == NULL) {
-        return 0;
-    }
-    dot_reached = 0;
-    for (int index = 0; index < MAX_FILE_NAME_SIZE && file_name[index] != '\0'; index++) {
-        if (index == (MAX_FILE_NAME_SIZE - 1)) {
-            return 0;
-        }
-        if (file_name[index] >= 'a' && file_name[index] <= 'z') {
-            continue;
-        }
-        if (file_name[index] == '.') {
-            dot_reached = 1;
-            if (strncmp(&file_name[index], ".txt", 5) == 0) {
-                break;
-            }
-        }
-        return 0;
-    }
-    return (dot_reached == 0) ? 0 : 1;
 }
 
 static int
