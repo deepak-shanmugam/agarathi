@@ -240,11 +240,11 @@ test_agarathi_interface()
         }
         return_value = perform_command();
         if (return_value < 0) {
-            printf("error in perform command!\n");
+            printf("error in perform command!\nreturn value: %d\n", return_value);
             continue;
         }
         if (return_value > 0) {
-            printf("command failed!\n");
+            printf("command failed!\nreturn value: %d\n", return_value);
         }
     }
     printf("\n");
