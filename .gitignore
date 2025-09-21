@@ -3,3 +3,5 @@ lib/
 build/
 test.txt
 internal_notes.txt
+upload.txt
+test*.txt
