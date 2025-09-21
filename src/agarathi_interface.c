@@ -204,19 +204,27 @@ search_wrapper()
 static int 
 upload_wrapper()
 {
-    FILE *fp = fopen("upload.txt", "r");
+    FILE *fp;
+    int token_count;
+    fp = fopen("upload.txt", "r");
     if (fp == NULL) {
         return 1;
     }
     // reusing the same static variables named 'string' and 'token' 
     while (get_command_string(fp) == 0) {
-        if (set_token_values() != 0) {
+        if ((token_count = set_token_values()) < 0) {
+            fclose(fp);
             return 2;
         }
+        if (token_count == 0) {
+            continue;
+        }
         if (add_token_strings_into_agarathi(0) != 0) {
+            fclose(fp);
             return 3;
         }
     }
+    fclose(fp);
     return 0;
 }
 
