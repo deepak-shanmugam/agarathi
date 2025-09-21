@@ -35,10 +35,12 @@ static int close_wrapper();
 static int save_wrapper();
 static int add_wrapper();
 static int search_wrapper();
+static int upload_wrapper();
 
 // other static functions
 static int set_token_values();
 static int increase_token_size();
+static int add_token_strings_into_agarathi(int starting_position);
 static void reset_token_values();
 static void free_textset_data(void *data);
 static void reset_textset_list(list_ptr set_list);
@@ -59,6 +61,7 @@ static struct command_mapper cmd_map[] = {
     {"save", save_wrapper},
     {"add", add_wrapper},
     {"search", search_wrapper},
+    {"upload", upload_wrapper},
     {NULL, NULL}
 };
 
@@ -173,22 +176,11 @@ save_wrapper()
 static int 
 add_wrapper()
 {
-    int index, token_count, c_count;
-    char **c_text_array;
-    token_count = 0;
-    for (index = 0; index < token_size && token[index] != NULL; index++) {
-        token_count++;
-    }
-    if (token_count < 2) {
+    int starting_position = 1;
+    if (token_size < 2 || token[starting_position] == NULL) {
         return 1;
     }
-    c_text_array = NULL;
-    c_count = 0;
-    if (token_count > 2) {
-        c_text_array = &token[2];
-        c_count = token_count - 2;
-    }
-    if (add_related_texts_into_agarathi(token[1], c_text_array, c_count) != 0) {
+    if (add_token_strings_into_agarathi(starting_position) != 0) {
         return 2;
     }
     return 0;
@@ -209,6 +201,25 @@ search_wrapper()
     return 0;
 }
 
+static int 
+upload_wrapper()
+{
+    FILE *fp = fopen("upload.txt", "r");
+    if (fp == NULL) {
+        return 1;
+    }
+    // reusing the same static variables named 'string' and 'token' 
+    while (get_command_string(fp) == 0) {
+        if (set_token_values() != 0) {
+            return 2;
+        }
+        if (add_token_strings_into_agarathi(0) != 0) {
+            return 3;
+        }
+    }
+    return 0;
+}
+
 
 static int 
 set_token_values()
@@ -219,6 +230,9 @@ set_token_values()
     }
     if ((string_length = strnlen(string, STRING_SIZE)) == STRING_SIZE) {
         return -2;
+    }
+    if (string[string_length - 1] != '\n') {
+        return -3;
     }
     reset_token_values();
     token_count = 0;
@@ -247,7 +261,7 @@ set_token_values()
                 token_found = 1;
                 if (token_count >= token_size) {
                     if (increase_token_size() != 0) {
-                        return -3;
+                        return -4;
                     }
                 }
                 token[token_count] = &string[index];
@@ -262,14 +276,14 @@ set_token_values()
         token_found = 1;
         if (token_count >= token_size) {
             if (increase_token_size() != 0) {
-                return -3;
+                return -4;
             }
         }
         token[token_count] = &string[index];
         token_count++;
     }
     if (inside_quote) {
-        return -4;
+        return -5;
     }
     return token_count;
 }
@@ -297,6 +311,36 @@ increase_token_size()
         token[token_size + index] = NULL;
     }
     token_size *= 2;
+    return 0;
+}
+
+static int 
+add_token_strings_into_agarathi(int starting_position)
+{
+    char **c_text_array;
+    int index, token_count, c_count;
+    if (token == NULL) {
+        return -1;
+    }
+    token_count = 0;
+    for (index = 0; (starting_position + index) < token_size; index++) {
+        if (token[starting_position + index] == NULL) {
+            break;
+        }
+        token_count++;
+    }
+    if (token_count <= 0) {
+        return -2;
+    }
+    c_text_array = NULL;
+    c_count = 0;
+    if (token_count > 1) {
+        c_text_array = &token[starting_position + 1];
+        c_count = token_count - 1;
+    }
+    if (add_related_texts_into_agarathi(token[starting_position], c_text_array, c_count) != 0) {
+        return -3;
+    }
     return 0;
 }
 
