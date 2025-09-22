@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <inttypes.h>
 
 #include "agarathi_interface.h"
 #include "agarathi.h"
@@ -36,6 +37,7 @@ static int save_wrapper();
 static int add_wrapper();
 static int search_wrapper();
 static int upload_wrapper();
+static int info_wrapper();
 
 // other static functions
 static int set_token_values();
@@ -62,6 +64,7 @@ static struct command_mapper cmd_map[] = {
     {"add", add_wrapper},
     {"search", search_wrapper},
     {"upload", upload_wrapper},
+    {"info", info_wrapper},
     {NULL, NULL}
 };
 
@@ -225,6 +228,16 @@ upload_wrapper()
         }
     }
     fclose(fp);
+    return 0;
+}
+
+static int
+info_wrapper()
+{
+    if (is_agarathi_created() == 0) {
+        return 0;
+    }
+    printf("word count: %" PRId32 "\n", get_wordcount_from_agarathi());
     return 0;
 }
 
